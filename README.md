@@ -154,4 +154,4 @@ The platform reads resume content, infers relevant details, and generates custom
 
 ---
 
-This README is designed to be easy to explain in interviews and to help future maintainers understand the project quickly.
+This README is designed to be easy to explain in interviews and to help future maintainers understand the project quickly
