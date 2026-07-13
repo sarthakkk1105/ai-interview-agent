@@ -7,6 +7,9 @@ import Auth from './pages/Auth.jsx'
 import { useDispatch } from 'react-redux';
 import { setUserData } from './redux/userSlice.js';
 import InterviewPage from './pages/InterviewPage.jsx';
+import Interviewhistory from './pages/Interviewhistory.jsx';
+import Pricing from './pages/Pricing.jsx';
+import InterviewReport from './pages/InterviewReport.jsx';
 
 
 export const ServerUrl = "http://localhost:8000"
@@ -17,7 +20,7 @@ const App = () => {
 
   useEffect(() => {
     const getuser = async () => {
-      console.log("calling useEffect")
+      
       try {
         const result = await axios.get(`${ServerUrl}/api/user/getUser`, { withCredentials: true });
         dispatch(setUserData(result.data));
@@ -34,6 +37,10 @@ const App = () => {
       <Route path="/" element={<Home />} />
       <Route path="/auth" element={<Auth />} />
       <Route path="/interview" element={<InterviewPage />} />
+      <Route path="/history" element={<Interviewhistory />} />
+      <Route path="/pricing" element={<Pricing />} />
+      <Route path="/report/:id" element={<InterviewReport />} />
+      
 
     </Routes>
   )
