@@ -4,7 +4,9 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from "motion/react";
 import 'react-circular-progressbar/dist/styles.css';
 import { buildStyles, CircularProgressbar } from 'react-circular-progressbar';
-
+import {Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts"
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 
 const Step3repot = ({report}) => {
@@ -20,12 +22,16 @@ const Step3repot = ({report}) => {
   const navigate = useNavigate()
 
   const {
+    userName,
+    interviewId,
     finalScore = 0,
     confidence = 0,
     communication = 0,
     correctness = 0,
     questionWiseScore = [],
   } = report
+
+  console.log(report)
 
   const questionScoreData = questionWiseScore.map((score,index)=>({
     name: `Q${index+1}`,
@@ -54,7 +60,210 @@ const Step3repot = ({report}) => {
 
   const score = finalScore
   const percentage = (score/10) * 100
+const downloadPDF = () => {
+  const doc = new jsPDF("p", "mm", "a4");
 
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 20;
+  const contentWidth = pageWidth - margin * 2;
+
+  
+
+  const date = new Date().toLocaleDateString("en-IN");
+
+  let currentY = 20;
+
+  // ================= TITLE =================
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+  doc.setTextColor(34, 197, 94);
+  doc.text(
+    "AI Interview Performance Report",
+    pageWidth / 2,
+    currentY,
+    { align: "center" }
+  );
+
+  currentY += 6;
+
+  doc.setDrawColor(34, 197, 94);
+  doc.setLineWidth(0.5);
+  doc.line(margin, currentY, pageWidth - margin, currentY);
+
+  currentY += 10;
+
+  // ================= CANDIDATE INFORMATION =================
+
+  doc.setFillColor(248, 250, 252);
+  doc.roundedRect(margin, currentY, contentWidth, 28, 4, 4, "F");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.setTextColor(0, 0, 0);
+  doc.text("Candidate Information", margin + 8, currentY + 8);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+
+  doc.text(`Name : ${userName}`, margin + 8, currentY + 16);
+  doc.text(`Interview ID : ${interviewId}`, margin + 8, currentY + 22);
+  doc.text(`Date : ${date}`, pageWidth - 55, currentY + 22);
+
+  currentY += 38;
+
+  // ================= FINAL SCORE =================
+
+  doc.setFillColor(240, 253, 244);
+  doc.roundedRect(margin, currentY, contentWidth, 20, 4, 4, "F");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(15);
+  doc.setTextColor(0, 0, 0);
+
+  doc.text(
+    `Final Score : ${finalScore}/10`,
+    pageWidth / 2,
+    currentY + 12,
+    { align: "center" }
+  );
+
+  currentY += 30;
+
+  // ================= SKILLS =================
+
+  doc.setFillColor(249, 250, 251);
+  doc.roundedRect(margin, currentY, contentWidth, 30, 4, 4, "F");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("Performance Metrics", margin + 8, currentY + 8);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+
+  doc.text(`Confidence : ${confidence}/10`, margin + 8, currentY + 16);
+  doc.text(`Communication : ${communication}/10`, margin + 8, currentY + 22);
+  doc.text(`Correctness : ${correctness}/10`, margin + 8, currentY + 28);
+
+  currentY += 40;
+
+  // ================= ADVICE =================
+
+  let advice = "";
+
+  if (finalScore >= 8) {
+    advice =
+      "Excellent performance. Maintain your confidence and continue refining your communication skills. Support your answers with real-world examples whenever possible.";
+  } else if (finalScore >= 5) {
+    advice =
+      "Good effort. Focus on improving answer structure, confidence, and communication. Practice giving concise and well-organized responses.";
+  } else {
+    advice =
+      "Significant improvement is needed. Practice technical concepts, improve confidence, and answer questions in a structured manner.";
+  }
+
+  const adviceHeight =
+    doc.splitTextToSize(advice, contentWidth - 20).length * 6 + 16;
+
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(220);
+  doc.roundedRect(
+    margin,
+    currentY,
+    contentWidth,
+    adviceHeight,
+    4,
+    4
+  );
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("Professional Advice", margin + 8, currentY + 8);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+
+  const splitAdvice = doc.splitTextToSize(advice, contentWidth - 20);
+
+  doc.text(splitAdvice, margin + 8, currentY + 16);
+
+  currentY += adviceHeight + 10;
+
+  // ================= QUESTION TABLE =================
+
+  autoTable(doc, {
+    startY: currentY,
+
+    margin: {
+      left: margin,
+      right: margin,
+    },
+
+    head: [["#", "Question", "Score", "Feedback"]],
+
+    body: questionWiseScore.map((q, i) => [
+      `${i + 1}`,
+      q.question,
+      `${q.score}/10`,
+      q.feedback,
+    ]),
+
+    styles: {
+      fontSize: 9,
+      cellPadding: 5,
+      valign: "top",
+    },
+
+    headStyles: {
+      fillColor: [34, 197, 94],
+      textColor: 255,
+      halign: "center",
+      fontStyle: "bold",
+    },
+
+    columnStyles: {
+      0: {
+        cellWidth: 15,
+        halign: "center",
+      },
+
+      1: {
+        cellWidth: 60,
+      },
+
+      2: {
+        cellWidth: 20,
+        halign: "center",
+      },
+
+      3: {
+        cellWidth: "auto",
+      },
+    },
+
+    alternateRowStyles: {
+      fillColor: [245, 245, 245],
+    },
+  });
+
+  // ================= FOOTER =================
+
+  const finalY = doc.lastAutoTable.finalY + 15;
+
+  doc.setFontSize(10);
+  doc.setTextColor(120);
+
+  doc.text(
+    "Generated by AI Interview Agent",
+    pageWidth / 2,
+    finalY,
+    { align: "center" }
+  );
+
+  doc.save(`Interview_Report_${interviewId}.pdf`);
+};
+  
   return (
     <div className='min-h-screen bg-linear-to-br from-gray-50 to-green-50 px-4 sm:px-6 lg:px-10 py-8'>
       <div className='mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
@@ -79,7 +288,7 @@ const Step3repot = ({report}) => {
                   </div>
                 </div>
 
-                <button className='bg-emerald-600 hover:bg-emerald-700 text-white text-nowrapp px-3 py-3 rounded-xl shadow-md transition-all duration-300 font-semibold text-sm sm:text-base'>
+                <button onClick={downloadPDF} className='bg-emerald-600 hover:bg-emerald-700 text-white text-nowrapp px-3 py-3 rounded-xl shadow-md transition-all duration-300 font-semibold text-sm sm:text-base'>
                   Download PDF
                 </button>
       </div>
@@ -143,7 +352,76 @@ const Step3repot = ({report}) => {
           </motion.div>
 
         </div>
-        <div></div>
+        <div className='lg:col-span-2 space-y-6'>
+
+          <motion.div 
+          initial={{opacity:0}}
+          animate={{opacity:1}}
+          className='bg-white rounded-2xl sm:rounded-3xl shadow-lg p-5 sm:p-8'>
+            <h3 className='text-base sm:text-lg font-semibold text-gray-700 mb-4 sm:mb-6'>
+              Performance Trend
+            </h3>
+
+            <div className='h-64 sm:h-72'>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={questionScoreData}>
+                <CartesianGrid strokeDasharray="3 3"/>
+                <XAxis dataKey="name"/>
+                <YAxis domain={[0,10]}/>
+                <Tooltip/>
+                <Area type="monotone"
+                dataKey="score"
+                stroke='#22c55e'
+                fill='#bbf7d0'
+                strokeWidth={3}/>
+
+                </AreaChart>
+
+              </ResponsiveContainer>
+            </div>
+          </motion.div>
+
+
+          <motion.div 
+          initial={{opacity:0}}
+          animate={{opacity:1}}
+          className='bg-white rounded-2xl sm:rounded-3xl shadow-lg p-5 sm:p-8'>
+            <h3 className='text-base sm:text-lg font-semibold text-gray-700 mb-6'>Question Breakdown</h3>
+
+            <div className='space-y-6'>
+              {questionWiseScore.map((q,i)=>(
+                <div key={i} className='bg-gray-50 p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-gray-200'>
+                  <div className='flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-4'>
+                    <div>
+                      <p className='text-xs text-gray-400'>
+                        Question {i+1}
+                      </p>
+
+                      <p className='font-semibold text-gray-800 text-sm sm:text-base leading-relaxed'>
+                        {q.question || "Question not Available"}
+                      </p>
+                    </div>
+                    <div className='bg-green-100 text-green-600 px-3 py-1 rounded-full font-bold text-xs sm:text-sm w-fit'>
+                      {q.score ?? 0}/10
+                    </div>
+                  </div>
+                  <div className='bg-green-50 border border-green-200 p-4 rounded-lg'>
+                    <p className='text-xs text-green-600 font-semibold mb-1'>
+                      AI Feedback
+                    </p>
+                    <p className='text-sm text-gray-700 leading-relaxed'>
+                      {
+                        q.feedback && q.feedback.trim() !== "" ? q.feedback : "No feedback available for this question."
+                      }
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+          </motion.div>
+
+        </div>
       </div>
       
 

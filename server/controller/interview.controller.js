@@ -9,7 +9,7 @@ export const analyzeResume = async (req, res) => {
         if (!req.file) {
             return res.status(400).json({ message: "Resume file is required" });
         }
-        console.log(req.file);
+        
         const filepath = req.file.path;
 
         const fileBuffer = await fs.promises.readFile(filepath);
@@ -347,7 +347,7 @@ Return ONLY valid JSON in this format:
 export const finishInterview = async (req , res) =>{
     try{
         const {interviewId} = req.body
-
+       
         const interview = await Interview.findById(interviewId)
 
         if(!interview){
@@ -382,7 +382,7 @@ export const finishInterview = async (req , res) =>{
         interview.status = "completed"
 
         await interview.save()
-
+        console.log(interview)
         
         return res.status(200).json({
             finalScore: Number(finalScore.toFixed(1)),
@@ -398,6 +398,8 @@ export const finishInterview = async (req , res) =>{
                 correctness : q.correctness ||0,
 
             })),
+            interviewId: interview._id,
+            
 
         })
 
@@ -414,7 +416,7 @@ export const getMyInterview = async (req,res)=>{
     try {
        const interview = await Interview.find({userId:req.userId})
        .sort({createdAt : -1})
-       .select("role experience mode finalScore status createdAt")
+       .select("role experience mode finalscore status createdAt interviewId")
 
 
        return res.status(200).json(interview)
@@ -451,6 +453,7 @@ export const getInterviewReport = async(req,res) =>{
         const avgcorrectness = totalQuestions ? totalcorrectness/totalQuestions : 0;
 
         return res.json({
+            interviewId : interview._id,
              finalScore: Number(finalScore.toFixed(1)),
             confidence: Number(avgconfidence.toFixed(1)),
             communication: Number(avgCommunication.toFixed(1)),
@@ -458,6 +461,6 @@ export const getInterviewReport = async(req,res) =>{
             questionWiseScore : interview.questions
         })
     } catch (error) {
-        
+        console.log(error)
     }
 }

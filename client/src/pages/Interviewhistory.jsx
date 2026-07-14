@@ -17,7 +17,6 @@ const Interviewhistory = () => {
           ServerUrl + "/api/interview/get-interview",
           { withCredentials: true },
         );
-        
         setInterviews(result.data);
       } catch (error) {
         console.log(error);
@@ -76,7 +75,7 @@ const Interviewhistory = () => {
                     <div className="flex items-center gap-6 ">
                         <div className="text-right">
                             <p className="text-xl font-bold text-emerald-600">
-                                {item.finalScore || 0}/10
+                                {item.finalscore || 0}/10
                             </p>
                             <p className="text-xs text-gray-400">
                                 Overall Score
