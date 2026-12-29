@@ -1,0 +1,46 @@
+erDiagram
+    USERS ||--o{ INTERVIEWS : creates
+    USERS ||--o{ PAYMENTS : purchases
+    INTERVIEWS ||--o{ QUESTIONS : embeds
+
+    USERS {
+        ObjectId _id PK
+        string name
+        string email
+        number credits
+    }
+
+    INTERVIEWS {
+        ObjectId _id PK
+        ObjectId userId FK
+        string role
+        string experience
+        string mode
+        string resumeText
+        number finalscore
+        string status
+    }
+
+    QUESTIONS {
+        ObjectId _id
+        string question
+        string difficulty
+        number timeLimit
+        string answer
+        number score
+        number confidence
+        number communication
+        number correctness
+        string feedback
+    }
+
+    PAYMENTS {
+        ObjectId _id PK
+        ObjectId userId FK
+        string planId
+        number amount
+        number credits
+        string razorpayOrderId
+        string razorpayPaymentId
+        string status
+    }

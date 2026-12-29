@@ -1,0 +1,20 @@
+flowchart TD
+    A["Sign in"] --> B["Enter role / experience / interview mode"]
+    B --> C{"Resume provided?"}
+    C -->|Yes| D["Upload PDF - max 5 MB"]
+    D --> E["Extract page text with PDF.js"]
+    E --> F["OpenRouter: infer role, skills and projects"]
+    F --> G["Review and start interview"]
+    C -->|No| G
+    G --> H["Check available credits"]
+    H --> I["Generate up to 5 tailored questions"]
+    I --> J["Deduct 50 credits and save session"]
+    J --> K["Speak question / start timer"]
+    K --> L["Speech transcript or typed answer"]
+    L --> M["Evaluate answer using LLM"]
+    M --> N["Save scores and feedback"]
+    N --> O{"More questions?"}
+    O -->|Yes| K
+    O -->|No| P["Aggregate final scores"]
+    P --> Q["Display analytics / PDF report"]
+    Q --> R["Review session in history"]

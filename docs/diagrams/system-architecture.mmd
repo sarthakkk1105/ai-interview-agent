@@ -1,0 +1,42 @@
+flowchart TD
+    subgraph Frontend["Presentation layer - React / Vite"]
+        UI["Interview setup, session and reports"]
+        Redux["Redux Toolkit user state"]
+        Voice["Web Speech API / timer"]
+        Charts["Recharts / PDF export"]
+        Store["localStorage progress"]
+        Login["Google sign-in"]
+        Pay["Pricing / Razorpay checkout"]
+        UI --> Redux
+        UI --> Voice
+        UI --> Charts
+        UI --> Store
+    end
+
+    subgraph Backend["Application layer - Node.js / Express"]
+        API["REST API"]
+        Auth["Auth controller + JWT middleware"]
+        Resume["Multer / PDF.js resume parser"]
+        Interview["Interview controller"]
+        Payment["Payment controller"]
+        AI["OpenRouter service"]
+        DB["Mongoose models"]
+        API --> Auth
+        API --> Resume
+        API --> Interview
+        API --> Payment
+        Resume --> AI
+        Interview --> AI
+        Auth --> DB
+        Interview --> DB
+        Payment --> DB
+    end
+
+    DB --> Mongo[("MongoDB")]
+    UI <-->|"Axios / JSON / multipart"| API
+    Login <-->|"Google sign-in"| Firebase["Firebase Authentication"]
+    Login -->|"Profile / session request"| API
+    AI <-->|"Chat completions"| LLM["OpenRouter - GPT-4o mini"]
+    Pay <-->|"Hosted checkout"| RZP["Razorpay"]
+    Pay <-->|"Order / verification requests"| API
+    Payment <-->|"Server-side order creation"| RZP

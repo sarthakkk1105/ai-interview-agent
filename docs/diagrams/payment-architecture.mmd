@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant C as React pricing page
+    participant S as Express payment controller
+    participant R as Razorpay
+    participant M as MongoDB
+
+    C->>S: Request purchase order
+    S->>R: Create INR order
+    R-->>S: Order details
+    S->>M: Record payment as created
+    S-->>C: Return order
+    C->>R: Open hosted Checkout
+    R-->>C: Payment callback
+    C->>S: Send payment confirmation
+    S->>S: Verify HMAC signature and payment record
+    S->>M: Mark paid and increment user credits
+    S-->>C: Updated user data

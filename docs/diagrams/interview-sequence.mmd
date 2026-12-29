@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant C as React client
+    participant S as Express API
+    participant L as OpenRouter / LLM
+    participant M as MongoDB
+
+    opt Resume upload
+        C->>S: POST /api/interview/resume
+        S->>S: Extract and normalize PDF text
+        S->>L: Resume-analysis prompt
+        L-->>S: Structured candidate profile
+        S-->>C: Role, experience, projects, skills, text
+    end
+
+    C->>S: POST /api/interview/generate-questions
+    S->>M: Check credit balance
+    S->>L: Candidate context and question prompt
+    L-->>S: Interview questions
+    S->>M: Deduct credits and create interview
+    S-->>C: Interview ID, questions and credits left
+
+    loop Each question
+        C->>C: Speak question, collect answer and track timer
+        C->>S: POST /api/interview/submit-answer
+        S->>L: Evaluate question and answer
+        L-->>S: Scores and feedback
+        S->>M: Save answer and evaluation
+        S-->>C: Feedback
+    end
+
+    C->>S: POST /api/interview/finish
+    S->>M: Store overall score and completed status
+    S-->>C: Aggregated report
+    C->>C: Display charts and export PDF
