@@ -43,50 +43,7 @@ InterviewIQ.AI addresses this by combining resume analysis, conversational pract
 
 The application uses a component-based React frontend, an Express REST API, MongoDB persistence, and dedicated service adapters for external AI and payment providers.
 
-
-flowchart TD
-    subgraph Frontend["Presentation layer - React / Vite"]
-        UI["Interview setup, session and reports"]
-        Redux["Redux Toolkit user state"]
-        Voice["Web Speech API / timer"]
-        Charts["Recharts / PDF export"]
-        Store["localStorage progress"]
-        Login["Google sign-in"]
-        Pay["Pricing / Razorpay checkout"]
-        UI --> Redux
-        UI --> Voice
-        UI --> Charts
-        UI --> Store
-    end
-
-    subgraph Backend["Application layer - Node.js / Express"]
-        API["REST API"]
-        Auth["Auth controller + JWT middleware"]
-        Resume["Multer / PDF.js resume parser"]
-        Interview["Interview controller"]
-        Payment["Payment controller"]
-        AI["OpenRouter service"]
-        DB["Mongoose models"]
-        API --> Auth
-        API --> Resume
-        API --> Interview
-        API --> Payment
-        Resume --> AI
-        Interview --> AI
-        Auth --> DB
-        Interview --> DB
-        Payment --> DB
-    end
-
-    DB --> Mongo[("MongoDB")]
-    UI <-->|"Axios / JSON / multipart"| API
-    Login <-->|"Google sign-in"| Firebase["Firebase Authentication"]
-    Login -->|"Profile / session request"| API
-    AI <-->|"Chat completions"| LLM["OpenRouter - GPT-4o mini"]
-    Pay <-->|"Hosted checkout"| RZP["Razorpay"]
-    Pay <-->|"Order / verification requests"| API
-    Payment <-->|"Server-side order creation"| RZP
-
+![System Architecture](docs/diagrams/system-architecture.svg)
 
 ### Architectural responsibilities
 
@@ -101,28 +58,7 @@ flowchart TD
 
 ## AI Interview Workflow
 
-
-flowchart TD
-    A["Sign in"] --> B["Enter role / experience / interview mode"]
-    B --> C{"Resume provided?"}
-    C -->|Yes| D["Upload PDF - max 5 MB"]
-    D --> E["Extract page text with PDF.js"]
-    E --> F["OpenRouter: infer role, skills and projects"]
-    F --> G["Review and start interview"]
-    C -->|No| G
-    G --> H["Check available credits"]
-    H --> I["Generate up to 5 tailored questions"]
-    I --> J["Deduct 50 credits and save session"]
-    J --> K["Speak question / start timer"]
-    K --> L["Speech transcript or typed answer"]
-    L --> M["Evaluate answer using LLM"]
-    M --> N["Save scores and feedback"]
-    N --> O{"More questions?"}
-    O -->|Yes| K
-    O -->|No| P["Aggregate final scores"]
-    P --> Q["Display analytics / PDF report"]
-    Q --> R["Review session in history"]
-
+![AI Interview Workflow](docs/diagrams/ai-interview-workflow.svg)
 
 ### 1. Resume ingestion and profile extraction
 
@@ -189,42 +125,7 @@ Final interview score = sum of stored question scores / number of questions
 
 ## Interview Session Sequence
 
-
-sequenceDiagram
-    participant C as React client
-    participant S as Express API
-    participant L as OpenRouter / LLM
-    participant M as MongoDB
-
-    opt Resume upload
-        C->>S: POST /api/interview/resume
-        S->>S: Extract and normalize PDF text
-        S->>L: Resume-analysis prompt
-        L-->>S: Structured candidate profile
-        S-->>C: Role, experience, projects, skills, text
-    end
-
-    C->>S: POST /api/interview/generate-questions
-    S->>M: Check credit balance
-    S->>L: Candidate context and question prompt
-    L-->>S: Interview questions
-    S->>M: Deduct credits and create interview
-    S-->>C: Interview ID, questions and credits left
-
-    loop Each question
-        C->>C: Speak question, collect answer and track timer
-        C->>S: POST /api/interview/submit-answer
-        S->>L: Evaluate question and answer
-        L-->>S: Scores and feedback
-        S->>M: Save answer and evaluation
-        S-->>C: Feedback
-    end
-
-    C->>S: POST /api/interview/finish
-    S->>M: Store overall score and completed status
-    S-->>C: Aggregated report
-    C->>C: Display charts and export PDF
-
+![Interview Session Sequence](docs/diagrams/interview-sequence.svg)
 
 ## Technology Stack
 
@@ -267,25 +168,7 @@ These are the credit packs defined in [Pricing.jsx](client/src/pages/Pricing.jsx
 
 ### Payment architecture
 
-
-sequenceDiagram
-    participant C as React pricing page
-    participant S as Express payment controller
-    participant R as Razorpay
-    participant M as MongoDB
-
-    C->>S: Request purchase order
-    S->>R: Create INR order
-    R-->>S: Order details
-    S->>M: Record payment as created
-    S-->>C: Return order
-    C->>R: Open hosted Checkout
-    R-->>C: Payment callback
-    C->>S: Send payment confirmation
-    S->>S: Verify HMAC signature and payment record
-    S->>M: Mark paid and increment user credits
-    S-->>C: Updated user data
-
+![Payment Architecture](docs/diagrams/payment-architecture.svg)
 
 The prototype uses server-side Razorpay signature verification and checks whether an order has already been processed. Production payment flows also need server-owned plan validation, order ownership checks, atomic credit updates, idempotency guarantees, and webhook reconciliation. Use Razorpay **test mode** during local development.
 
@@ -293,54 +176,7 @@ The prototype uses server-side Razorpay signature verification and checks whethe
 
 MongoDB stores interview questions as embedded subdocuments rather than requiring a separate question collection.
 
-
-erDiagram
-    USERS ||--o{ INTERVIEWS : creates
-    USERS ||--o{ PAYMENTS : purchases
-    INTERVIEWS ||--o{ QUESTIONS : embeds
-
-    USERS {
-        ObjectId _id PK
-        string name
-        string email
-        number credits
-    }
-
-    INTERVIEWS {
-        ObjectId _id PK
-        ObjectId userId FK
-        string role
-        string experience
-        string mode
-        string resumeText
-        number finalscore
-        string status
-    }
-
-    QUESTIONS {
-        ObjectId _id
-        string question
-        string difficulty
-        number timeLimit
-        string answer
-        number score
-        number confidence
-        number communication
-        number correctness
-        string feedback
-    }
-
-    PAYMENTS {
-        ObjectId _id PK
-        ObjectId userId FK
-        string planId
-        number amount
-        number credits
-        string razorpayOrderId
-        string razorpayPaymentId
-        string status
-    }
-
+![Data Model](docs/diagrams/data-model.svg)
 
 Source: [server/models/](server/models). User email is unique in the schema; interview and user documents include timestamps. Interview status is `Incomplete` or `completed`, while payment status is `created`, `paid`, or `failed`.
 
