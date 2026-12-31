@@ -43,7 +43,7 @@ InterviewIQ.AI addresses this by combining resume analysis, conversational pract
 
 The application uses a component-based React frontend, an Express REST API, MongoDB persistence, and dedicated service adapters for external AI and payment providers.
 
-```mermaid
+
 flowchart TD
     subgraph Frontend["Presentation layer - React / Vite"]
         UI["Interview setup, session and reports"]
@@ -86,7 +86,7 @@ flowchart TD
     Pay <-->|"Hosted checkout"| RZP["Razorpay"]
     Pay <-->|"Order / verification requests"| API
     Payment <-->|"Server-side order creation"| RZP
-```
+
 
 ### Architectural responsibilities
 
@@ -101,7 +101,7 @@ flowchart TD
 
 ## AI Interview Workflow
 
-```mermaid
+
 flowchart TD
     A["Sign in"] --> B["Enter role / experience / interview mode"]
     B --> C{"Resume provided?"}
@@ -122,7 +122,7 @@ flowchart TD
     O -->|No| P["Aggregate final scores"]
     P --> Q["Display analytics / PDF report"]
     Q --> R["Review session in history"]
-```
+
 
 ### 1. Resume ingestion and profile extraction
 
@@ -189,7 +189,7 @@ Final interview score = sum of stored question scores / number of questions
 
 ## Interview Session Sequence
 
-```mermaid
+
 sequenceDiagram
     participant C as React client
     participant S as Express API
@@ -224,7 +224,7 @@ sequenceDiagram
     S->>M: Store overall score and completed status
     S-->>C: Aggregated report
     C->>C: Display charts and export PDF
-```
+
 
 ## Technology Stack
 
@@ -267,7 +267,7 @@ These are the credit packs defined in [Pricing.jsx](client/src/pages/Pricing.jsx
 
 ### Payment architecture
 
-```mermaid
+
 sequenceDiagram
     participant C as React pricing page
     participant S as Express payment controller
@@ -285,7 +285,7 @@ sequenceDiagram
     S->>S: Verify HMAC signature and payment record
     S->>M: Mark paid and increment user credits
     S-->>C: Updated user data
-```
+
 
 The prototype uses server-side Razorpay signature verification and checks whether an order has already been processed. Production payment flows also need server-owned plan validation, order ownership checks, atomic credit updates, idempotency guarantees, and webhook reconciliation. Use Razorpay **test mode** during local development.
 
@@ -293,7 +293,7 @@ The prototype uses server-side Razorpay signature verification and checks whethe
 
 MongoDB stores interview questions as embedded subdocuments rather than requiring a separate question collection.
 
-```mermaid
+
 erDiagram
     USERS ||--o{ INTERVIEWS : creates
     USERS ||--o{ PAYMENTS : purchases
@@ -340,7 +340,7 @@ erDiagram
         string razorpayPaymentId
         string status
     }
-```
+
 
 Source: [server/models/](server/models). User email is unique in the schema; interview and user documents include timestamps. Interview status is `Incomplete` or `completed`, while payment status is `created`, `paid`, or `failed`.
 
